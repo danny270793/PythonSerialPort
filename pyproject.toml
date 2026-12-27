@@ -1,0 +1,33 @@
+[build-system]
+# setuptools 77 or newer understands the SPDX license string used below.
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "serialport"
+# The version is not written here. It comes from serialport.__version__, so there is one place to change it.
+dynamic = ["version"]
+description = "A serial communication library for Python, a wrapper around pyserial"
+readme = "readme.md"
+license = "MIT"
+license-files = ["license.md"]
+authors = [
+  { name = "Danny Vaca", email = "danny270793@icloud.com" },
+]
+requires-python = ">=3.9"
+dependencies = [
+  "pyserial",
+]
+keywords = ["serial", "serialport", "arduino", "pyserial"]
+
+[project.urls]
+Homepage = "https://github.com/danny270793/PythonSerialPort"
+Issues = "https://github.com/danny270793/PythonSerialPort/issues"
+
+[tool.setuptools]
+# Only the library is shipped. Tests, scripts and repository files stay out of the package.
+packages = ["serialport"]
+
+[tool.setuptools.dynamic]
+# Read as a literal from serialport/__init__.py, without importing the package during the build.
+version = { attr = "serialport.__version__" }
