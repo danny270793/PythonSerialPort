@@ -1,0 +1,41 @@
+# Checks each pull request before it can be merged:
+#   - the pull request title, because squash merges use it as the commit subject;
+#   - every commit subject, because the changelog is generated from them.
+# Both must follow Conventional Commits, for example "feat(serial): add a read timeout".
+
+name: Pull request checks
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  pr-title:
+    name: Pull request title
+    runs-on: ubuntu-latest
+    steps:
+      - uses: amannn/action-semantic-pull-request@v5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  commit-messages:
+    name: Commit messages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the commit messages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          # Each page is a JSON array. jq joins the pages, then keeps only the messages, so a
+          # message with several lines stays one item.
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/commits" \
+            | jq -s '[.[][] | .commit.message]' > messages.json
+          cat messages.json
+      - name: Check the commit subjects
+        run: python3 scripts/check-commit-messages.py < messages.json
