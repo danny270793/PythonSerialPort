@@ -5,6 +5,7 @@ __version__ = "0.1.0"  # x-release-please-version
 from serial import Serial
 from serial import serialutil
 from datetime import datetime
+import codecs
 
 class SerialPortNotFoundException(Exception):
     pass
@@ -32,7 +33,7 @@ class SerialPort:
                 return SerialPort(port,baud_rate)
             except serialutil.SerialException:
                 pass
-            SerialPort.write_debug('Any serial device was detected on the available ports')
+        SerialPort.write_debug('Any serial device was detected on the available ports')
         raise SerialPortNotFoundException('Any serial device was detected on the available ports')
     
     def __init__(self,port,baud_rate=9600,timeout=5,charset='utf-8'):
@@ -44,6 +45,8 @@ class SerialPort:
             self.serial=Serial(port=self.port,baudrate=self.baud_rate)
         else:
             self.serial=Serial(port=self.port,baudrate=self.baud_rate,timeout=self.timeout)
+        # Keeps the bytes of a multi-byte character until the rest of it arrives.
+        self._decoder=codecs.getincrementaldecoder(self.charset)()
     
     def __del__(self):
         SerialPort.write_debug('Destroying SerialPort object from port "{port}"'.format(port=self.port))
@@ -62,19 +65,28 @@ class SerialPort:
         self.write(data_with_new_line)
     
     def read(self):
-        character=self.serial.read()
-        decoded_character=character.decode(self.charset)
-        if self.timeout!=0:
-            if decoded_character=='':
-                SerialPort.write_debug('Any response into the timeout interval "{timeout}"'.format(timeout=self.timeout))
-                raise SerialReadTimeoutException('Any response into the timeout interval "{timeout}"'.format(timeout=self.timeout))
-        SerialPort.write_debug('Receiving via serial "{data}"'.format(data=decoded_character))
-        return decoded_character
+        # Reads one byte at a time until the bytes form a whole character. A character such
+        # as 'ñ' takes two bytes in UTF-8, so the first byte alone cannot be decoded.
+        while True:
+            byte=self.serial.read(1)
+            if byte==b'':
+                if self.timeout!=0:
+                    SerialPort.write_debug('Any response into the timeout interval "{timeout}"'.format(timeout=self.timeout))
+                    raise SerialReadTimeoutException('Any response into the timeout interval "{timeout}"'.format(timeout=self.timeout))
+                # With timeout 0 the port does not block, so an empty read means no data for now.
+                return ''
+            decoded_character=self._decoder.decode(byte)
+            if decoded_character!='':
+                SerialPort.write_debug('Receiving via serial "{data}"'.format(data=decoded_character))
+                return decoded_character
     
     def read_line(self):
         line=''
         while True:
             character=self.read()
+            if character=='':
+                # Only with timeout 0: the port has no more data, so return the line so far.
+                break
             line=line+character
             if character=='\n':
                 break
