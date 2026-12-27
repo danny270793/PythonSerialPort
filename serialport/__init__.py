@@ -1,6 +1,6 @@
 """A serial communication library for Python. A wrapper around pyserial."""
 
-__version__ = "0.1.0"  # x-release-please-version
+__version__ = "0.1.1"  # x-release-please-version
 
 from serial import Serial
 from serial import serialutil
