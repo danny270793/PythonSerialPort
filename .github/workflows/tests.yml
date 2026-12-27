@@ -24,13 +24,7 @@ jobs:
           - { os: ubuntu-latest, python: '3.13' }
           - { os: ubuntu-latest, python: '3.14' }
     steps:
-      # actions/checkout does not work with SHA-256 repositories, so fetch with git.
-      - name: Check out the code
-        run: |
-          git init --quiet --object-format=sha256 .
-          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
-          git fetch --quiet --depth=1 origin "$GITHUB_REF"
-          git checkout --quiet FETCH_HEAD
+      - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
