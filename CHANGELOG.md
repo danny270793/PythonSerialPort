@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.3](https://github.com/danny270793/PythonSerialPort/compare/v0.1.2...v0.1.3) (2026-12-27)
+
+
+### Miscellaneous Chores
+
+* prepare the 0.1.3 release ([f0f003b](https://github.com/danny270793/PythonSerialPort/commit/f0f003bc97c82daf715e87c826ce5461053be191))
+
 ## [0.1.2](https://github.com/danny270793/PythonSerialPort/compare/v0.1.1...v0.1.2) (2026-12-27)
 
 

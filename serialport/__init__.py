@@ -8,7 +8,7 @@ The implementation is in ``serialport/port.py``. Only the names listed in ``__al
 are meant for users of the library.
 """
 
-__version__ = "0.1.2"  # x-release-please-version
+__version__ = "0.1.3"  # x-release-please-version
 __author__ = 'Danny Vaca'
 
 from serialport.exceptions import SerialPortNotFoundException, SerialReadTimeoutException
