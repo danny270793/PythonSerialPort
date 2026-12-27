@@ -18,17 +18,17 @@ def fails_for(*bad_ports):
 
 class FindTest(unittest.TestCase):
     def test_returns_the_first_port_that_opens(self):
-        with mock.patch('serialport.Serial', side_effect=fails_for('/dev/ttyUSB0')):
+        with mock.patch('serialport.port.Serial', side_effect=fails_for('/dev/ttyUSB0')):
             port = SerialPort.find(['/dev/ttyUSB0', '/dev/ttyACM0', '/dev/ttyUSB1'])
         self.assertEqual(port.port, '/dev/ttyACM0')
 
     def test_uses_the_given_baud_rate(self):
-        with mock.patch('serialport.Serial', side_effect=fails_for()) as serial_class:
+        with mock.patch('serialport.port.Serial', side_effect=fails_for()) as serial_class:
             SerialPort.find(['/dev/ttyUSB0'], baud_rate=115200)
         serial_class.assert_called_once_with(port='/dev/ttyUSB0', baudrate=115200, timeout=5)
 
     def test_raises_when_no_port_opens(self):
-        with mock.patch('serialport.Serial', side_effect=fails_for('/dev/ttyUSB0', '/dev/ttyUSB1')):
+        with mock.patch('serialport.port.Serial', side_effect=fails_for('/dev/ttyUSB0', '/dev/ttyUSB1')):
             with self.assertRaises(SerialPortNotFoundException):
                 SerialPort.find(['/dev/ttyUSB0', '/dev/ttyUSB1'])
 
@@ -39,7 +39,7 @@ class FindTest(unittest.TestCase):
             opened.append(port)
             raise serialutil.SerialException('no device')
 
-        with mock.patch('serialport.Serial', side_effect=opener):
+        with mock.patch('serialport.port.Serial', side_effect=opener):
             with self.assertRaises(SerialPortNotFoundException):
                 SerialPort.find([])
         self.assertEqual(opened, SerialPort.windows_ports + SerialPort.linux_ports)

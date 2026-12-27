@@ -32,4 +32,4 @@ class FakeSerial:
 
 def patch_serial(**kwargs):
     """Replaces serialport.Serial with a FakeSerial built from ``kwargs``."""
-    return mock.patch('serialport.Serial', side_effect=lambda **options: FakeSerial(**{**options, **kwargs}))
+    return mock.patch('serialport.port.Serial', side_effect=lambda **options: FakeSerial(**{**options, **kwargs}))

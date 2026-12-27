@@ -31,12 +31,12 @@ class EndlessEmptyPort(FakeSerial):
 
 class ReadLineWithoutDataTest(unittest.TestCase):
     def test_read_line_returns_what_it_has_when_the_port_is_empty_and_timeout_is_zero(self):
-        with mock.patch('serialport.Serial', side_effect=lambda **o: EndlessEmptyPort(incoming=b'ab', **o)):
+        with mock.patch('serialport.port.Serial', side_effect=lambda **o: EndlessEmptyPort(incoming=b'ab', **o)):
             port = SerialPort('/dev/ttyUSB0', timeout=0)
         self.assertEqual(port.read_line(), 'ab')
 
     def test_read_line_returns_empty_text_when_the_port_is_empty_and_timeout_is_zero(self):
-        with mock.patch('serialport.Serial', side_effect=lambda **o: EndlessEmptyPort(**o)):
+        with mock.patch('serialport.port.Serial', side_effect=lambda **o: EndlessEmptyPort(**o)):
             port = SerialPort('/dev/ttyUSB0', timeout=0)
         self.assertEqual(port.read_line(), '')
 
@@ -70,7 +70,7 @@ class FindDebugMessageTest(unittest.TestCase):
         SerialPort.debug = True
         failing = mock.Mock(side_effect=serialutil.SerialException('no device'))
         output = io.StringIO()
-        with mock.patch('serialport.Serial', side_effect=failing), contextlib.redirect_stdout(output):
+        with mock.patch('serialport.port.Serial', side_effect=failing), contextlib.redirect_stdout(output):
             with self.assertRaises(Exception):
                 SerialPort.find(['/dev/ttyUSB0', '/dev/ttyUSB1', '/dev/ttyUSB2'])
         self.assertEqual(output.getvalue().count('Any serial device was detected'), 1)
