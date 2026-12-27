@@ -4,7 +4,8 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "serialport"
+name = "serial-port"
+# The import name is still serialport. The distribution name on PyPI is serial-port.
 # The version is not written here. It comes from serialport.__version__, so there is one place to change it.
 dynamic = ["version"]
 description = "A serial communication library for Python, a wrapper around pyserial"
